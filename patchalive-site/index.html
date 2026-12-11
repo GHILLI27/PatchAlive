@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatchAlive: is your device still getting security updates?</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="40" height="40">PatchAlive</a>
+  <button id="connect" class="ghost">Connect wallet</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Is that used phone or router still safe?</h1>
+    <p>A device without security updates stays open to attackers. Give the model and the maker's own support page. GenLayer validators read it and record the answer with the exact sentence they relied on.</p>
+  </section>
+
+  <section class="card">
+    <h2>Check a device</h2>
+    <form id="form">
+      <label>Brand<select id="brand"></select></label>
+      <label>Full model name<input id="model" maxlength="60" placeholder="Pixel 8" required></label>
+      <label class="wide">Official support page link<input id="url" type="url" maxlength="300" placeholder="https://support.google.com/..." required></label>
+      <p class="hint wide" id="hosts"></p>
+      <div class="wide row">
+        <button type="submit" id="go">Check updates</button>
+        <span>Try:</span>
+        <button type="button" class="chip" data-model="Pixel 8">Pixel 8</button>
+        <button type="button" class="chip" data-model="Pixel 5">Pixel 5</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card wait" id="wait" hidden>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52"/></svg><b id="secs">0s</b></div>
+    <p id="phase">Preparing...</p>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+  <section id="result" hidden></section>
+
+  <section>
+    <h2>Recent checks</h2>
+    <ul id="recent"><li class="hint">Nothing loaded yet.</li></ul>
+  </section>
+
+  <footer>
+    <p>The answer reflects what the linked page said on the check date. It is not a guarantee. Confirm with the maker before you buy.</p>
+    <p id="contract"></p>
+  </footer>
+</main>
+
+<dialog id="wallets"><h3>Choose a wallet</h3><div id="walletList"></div><form method="dialog"><button class="ghost">Close</button></form></dialog>
+
+<script src="config.js"></script>
+<script src="app.bundle.js"></script>
+</body>
+</html>

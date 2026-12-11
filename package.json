@@ -1,0 +1,7 @@
+{
+  "name": "patchalive",
+  "private": true,
+  "scripts": { "build": "esbuild src/app.js --bundle --format=iife --minify --target=es2022 --outfile=patchalive-site/app.bundle.js" },
+  "dependencies": { "genlayer-js": "2.1.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

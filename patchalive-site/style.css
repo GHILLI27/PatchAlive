@@ -1,0 +1,40 @@
+:root{--bg:#f4f1e8;--card:#fffdf7;--ink:#17251f;--soft:#5b6b63;--line:#d9d3c1;--accent:#0f5c4a;--ok:#177a45;--bad:#b3341f;--dim:#7a7a72}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin:24px 0 12px;letter-spacing:-.02em}
+h2{font-size:20px;margin:28px 0 12px}
+.hero p{color:var(--soft);max-width:60ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:20px}
+.card h2{margin-top:0}
+form#form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wide{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;min-width:0}
+input,select{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;background:var(--accent);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button.ghost,button.chip{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.chip{padding:6px 12px;border-radius:99px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{color:var(--soft);font-size:13px;margin:0}
+.error{background:#fbe9e5;border:1px solid var(--bad);color:var(--bad);padding:12px 14px;border-radius:10px}
+.wait{display:flex;flex-direction:column;align-items:center;text-align:center}
+.ring{position:relative;width:130px;height:130px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--line);stroke-width:9}
+.ring #arc{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s linear}
+.ring b{font-size:26px}
+.sticker{background:var(--card);border:3px solid var(--c);border-radius:18px;padding:20px;margin-top:20px;overflow-wrap:anywhere}
+.sticker .stamp{display:inline-block;background:var(--c);color:#fff;font-weight:800;border-radius:8px;padding:4px 12px;letter-spacing:.06em}
+.sticker h3{margin:12px 0 4px;font-size:24px}
+blockquote{margin:12px 0;padding-left:14px;border-left:4px solid var(--c)}
+.SUPPORTED{--c:var(--ok)}.ENDED{--c:var(--bad)}.UNKNOWN{--c:var(--dim)}
+ul#recent{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#recent button{width:100%;display:flex;justify-content:space-between;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--c);text-align:left}
+footer{color:var(--soft);font-size:13px;margin-top:32px;overflow-wrap:anywhere}
+dialog{border:1px solid var(--line);border-radius:16px;padding:20px;min-width:260px}
+#walletList{display:grid;gap:8px;margin-bottom:12px}
+@media(max-width:560px){form#form{grid-template-columns:1fr}}
