@@ -172,7 +172,8 @@ $("form").addEventListener("submit", async (event) => {
     if (!wallet) await pickWallet();
     timer(true);
     $("phase").textContent = "Approve the transaction in your wallet.";
-    const before = await read("find_latest", [brand, model]);
+    const mine = wallet.account.toLowerCase();
+    const totalBefore = Number(await read("get_total"));
     const client = createClient({ chain: studionet, account: wallet.account, provider: wallet.provider });
     const request = { address, functionName: "check_device", args: [brand, model, url], value: 0n };
     const estimate = await fees(client, request);
@@ -180,11 +181,19 @@ $("form").addEventListener("submit", async (event) => {
     const hash = await client.writeContract(request);
     $("phase").textContent = "Validators are reading the support page. This can take a few minutes.";
     await reader.waitForTransactionReceipt({ hash, status: "ACCEPTED", interval: 5000, retries: 120 });
-    const after = await read("find_latest", [brand, model]);
-    if (!after || after === before) {
+    // Only this wallet's own check of this model and this page counts, and only
+    // if it was saved after we sent ours. Another person's check of the same
+    // model can never be shown here.
+    const raw = await read("find_mine", [mine, brand, model, url]);
+    const record = raw ? JSON.parse(raw) : null;
+    const own = record
+      && Number(record.id) >= totalBefore
+      && String(record.requester).toLowerCase() === mine
+      && record.brand === BRANDS[brand][0];
+    if (!own) {
       throw new Error("Nothing was saved. The page could not be read, the validators disagreed, or the link was rejected. Check the link and try again.");
     }
-    show(JSON.parse(after));
+    show(record);
     await loadRecent();
   } catch (error) {
     fail(String(walletError?.message || error?.shortMessage || error?.message || error));

@@ -13,7 +13,12 @@ Support pages are written for people: lists under headings, tables, different la
 - A model that is not on the page, or an unclear page, gives UNKNOWN.
 - Fetch or model failures save nothing.
 
-Methods: `check_device(brand, model, url)`, `get_check(id)`, `find_latest(brand, model)`, `get_recent()`, `get_total()`.
+Methods: `check_device(brand, model, url)`, `get_check(id)`, `find_mine(requester, brand, model, url)`, `find_latest(brand, model)`, `get_recent()`, `get_total()`.
+
+Review fixes (v0.3.0):
+- The website shows only the signed-in wallet's own check for the model and page it submitted (`find_mine`), saved after the transaction was sent. A later check of the same model by someone else, or from another source, can never replace it.
+- Validators accept a result only if the stored quotation says the agreed status and no statement governing a mention of the model (nearest heading above it, or its table cells) says the opposite. Otherwise the result is UNKNOWN.
+- Tests: `pytest tests/test_review_fixes.py` (no GenVM needed) covers both cases; `tests/test_patch_alive.py` is the direct-mode suite.
 
 ## Limits
 - The answer reflects the page the user linked. An old but official page can be out of date, so every record shows its source link.

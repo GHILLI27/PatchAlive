@@ -1,4 +1,4 @@
-# v0.2.16
+# v0.3.0
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 from genlayer import *
 
@@ -48,6 +48,22 @@ MONTHS = (
 )
 
 RETRY = "[RETRYABLE] "
+
+# Words that state a support status. A statement that contains an ENDED cue is
+# always ENDED ("no longer receive updates" also contains "receive updates").
+ENDED_CUES = (
+    "no longer", "has ended", "have ended", "had ended", "ended on", "support ended",
+    "end of support", "end-of-support", "end of life", "end-of-life",
+    "end of service", "end-of-service", "discontinued", "expired",
+    "will not receive", "do not receive", "does not receive", "not supported",
+    "unsupported", "no more updates",
+)
+SUPPORTED_CUES = (
+    "will get", "will receive", "will be supported", "still receive", "still get",
+    "receive updates", "receives updates", "get updates", "gets updates",
+    "is supported", "are supported", "will continue", "guaranteed",
+    "supported until", "supported through", "updates until", "updates through",
+)
 
 
 def _is_alnum(c):
@@ -274,6 +290,51 @@ def _quote_row(low, hits, quote):
     return None
 
 
+def _stance(text):
+    """What one normalized line says about support: ENDED, SUPPORTED or empty."""
+    for cue in ENDED_CUES:
+        if _has_token(text, cue):
+            return "ENDED"
+    for cue in SUPPORTED_CUES:
+        if _has_token(text, cue):
+            return "SUPPORTED"
+    return ""
+
+
+def _governing(low, i):
+    """The statement that applies to the model on line i: the nearest one at or
+    above it, or, only if there is none, the model's own table cells below."""
+    for k in range(i, max(i - LINES_ABOVE, 0) - 1, -1):
+        found = _stance(low[k])
+        if found:
+            return found
+    for k in range(i + 1, min(i + LINES_BELOW, len(low) - 1) + 1):
+        found = _stance(low[k])
+        if found:
+            return found
+    return ""
+
+
+def _quote_supports(low, hits, nq, status, dated):
+    """True only if the stored quote is on the page near the model AND says the
+    agreed status. An opposite headline next to the model is a conflict.
+    With an end date, code compares it with today, so the quote must only not
+    say the opposite. Without one, the quote itself must state the status and
+    no statement that governs a mention of the model may say the opposite."""
+    if _quote_row(low, hits, nq) is None:
+        return False
+    own = _stance(nq)
+    if dated:
+        return own == "" or own == status
+    if own != status:
+        return False
+    for i in hits:
+        found = _governing(low, i)
+        if found != "" and found != status:
+            return False
+    return True
+
+
 def _evaluate(url, brand_name, model, today):
     try:
         page = gl.nondet.web.render(url, mode="text")
@@ -335,7 +396,7 @@ def _evaluate(url, brand_name, model, today):
 
     # The quote must really be on the page, close to a line naming this model.
     nq = _norm(quote)
-    if _quote_row(low, hits, nq) is None:
+    if not _quote_supports(low, hits, nq, statement, bool(end_text)):
         return unknown
 
     status = statement
@@ -357,9 +418,15 @@ def _evaluate(url, brand_name, model, today):
     }
 
 
+def _mine_key(sender, brand_key, model, url):
+    # sender, brand and model never contain "|", and the url comes last.
+    return sender + "|" + brand_key + "|" + _norm(model) + "|" + url
+
+
 class PatchAlive(gl.Contract):
     records: TreeMap[str, str]
     latest: TreeMap[str, str]
+    mine: TreeMap[str, str]
     total: u256
 
     def __init__(self):
@@ -411,7 +478,8 @@ class PatchAlive(gl.Contract):
             page = gl.nondet.web.render(clean_url, mode="text")
             low = [_norm(x) for x in _page_lines(page)]
             nq = _norm(quote)
-            if _quote_row(low, _model_hits(low, _norm(clean_model)), nq) is None:
+            hits = _model_hits(low, _norm(clean_model))
+            if not _quote_supports(low, hits, nq, mine["status"], mine["end_date"] != ""):
                 return False
             end = _parse_date(mine["end_date"])
             return end is None or _date_in_text(nq, end)
@@ -432,6 +500,10 @@ class PatchAlive(gl.Contract):
             "requester": gl.message.sender_address.as_hex,
         })
         self.latest[brand_key + "|" + _norm(clean_model)] = number
+        # One entry per requester, model AND source page, so another person's
+        # check of the same model can never take the place of this one.
+        sender = gl.message.sender_address.as_hex.lower()
+        self.mine[_mine_key(sender, brand_key, clean_model, clean_url)] = number
         self.total = u256(int(self.total) + 1)
 
     @gl.public.view
@@ -450,6 +522,21 @@ class PatchAlive(gl.Contract):
         key = str(brand).strip().lower() + "|" + _norm(model)
         if key in self.latest:
             return self.records[self.latest[key]]
+        return ""
+
+    @gl.public.view
+    def find_mine(self, requester: str, brand: str, model: str, url: str) -> str:
+        """The newest check made by this requester for this model and this page."""
+        try:
+            brand_key = _validate_brand(brand)
+            key = _mine_key(
+                str(requester).strip().lower(), brand_key,
+                _validate_model(model), _validate_url(url, brand_key),
+            )
+        except Exception:
+            return ""
+        if key in self.mine:
+            return self.records[self.mine[key]]
         return ""
 
     @gl.public.view
